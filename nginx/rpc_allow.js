@@ -5,7 +5,8 @@
 // Anything else -- a batch with one stranger in it, garbage, an empty batch -- is answered here with a
 // JSON-RPC error and never forwarded.
 const GSP = ['getnullstate', 'getaccounts', 'getcharacters', 'getserviceinfo', 'getbuildings',
-             'getongoings', 'getbootstrapdata', 'getregions', 'getgroundloot'];
+             'getongoings', 'getbootstrapdata', 'getregions', 'getgroundloot',
+             'getjobs', 'getjobsparams', 'gettradehistory'];
 const CHAIN_READ = ['eth_call', 'eth_getTransactionReceipt', 'eth_blockNumber', 'eth_chainId'];
 const CHAIN_TEST = CHAIN_READ.concat(['eth_sendTransaction', 'anvil_setStorageAt',
                                       'anvil_impersonateAccount', 'evm_mine']);
