@@ -1,0 +1,34 @@
+diff --git a/protocol/worldcore.mjs b/protocol/worldcore.mjs
+index 98ec07e..86d6e75 100644
+--- a/protocol/worldcore.mjs
++++ b/protocol/worldcore.mjs
+@@ -52,7 +52,9 @@ export function charSig(c) {
+   const m = c.movement;
+   const mv = `${m?.waypoints?.length || 0}/${m?.partialstep ?? ""}/${m?.blockedturns ?? ""}/${m?.chosenspeed ?? ""}`;
+   const cargo = c.cargospace ? c.cargospace.used : 0;
+-  const tgt = cb.target != null ? JSON.stringify(cb.target) : '';
++  // upstream xaya/taurion_gsp: targets live in combat.attacks[i].target (combat.target is gone); keep the old key too
++  const tgt = (cb.target != null ? JSON.stringify(cb.target) : '')
++    + (Array.isArray(cb.attacks) ? cb.attacks.map((a) => (a && a.target ? `${a.target.type}${a.target.id}` : '-')).join(',') : '');
+   // the targets of shorter attacks while locked on to a far one (absent when there are none)
+   const other = cb.othertargets ? JSON.stringify(cb.othertargets) : '';
+   const mining = c.mining && c.mining.active ? 1 : 0;
+diff --git a/test/worldcore.test.mjs b/test/worldcore.test.mjs
+index 81ac912..15f2bbe 100644
+--- a/test/worldcore.test.mjs
++++ b/test/worldcore.test.mjs
+@@ -328,3 +328,14 @@ test('compact deltas preserve snapshots and represent docking, field deletion an
+   const docked = new Map([['1', { id: 1, owner: 'a', inbuilding: 7, speed: 4500, combat: before.get('1').combat }]]);
+   applyDelta(actual, computeDelta(next, docked, { compact: true })); assert.deepEqual(actual, docked);
+ });
++
++test('a combat.attacks[i].target set -> cleared with equal hp changes charSig and emits a patch', () => {
++  const hp = { current: { armour: 10, shield: 0 } };
++  const row = (attacks) => ({ id: 1, owner: 'a', position: { x: 1, y: 2 }, speed: 4500, combat: { hp, attackers: [{ id: 2, type: 'character' }], attacks } });
++  const set = row([{ range: 5, target: { id: 2, type: 'character' } }]);
++  const cleared = row([{ range: 5 }]);
++  assert.notEqual(charSig(set), charSig(cleared));
++  const delta = computeDelta(new Map([['1', set]]), new Map([['1', cleared]]), { compact: true });
++  assert.equal(delta.patch.length, 1);
++  assert.equal(delta.patch[0].id, 1);
++});

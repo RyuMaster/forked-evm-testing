@@ -145,7 +145,7 @@ services:
   # (its default POLYGON_RPC is a public Polygon node, which has none of our fork's blocks).
   # Build the image first: fanout/build-image.sh (on the laptop).
   fanout:
-    image: tn-fanout:7aff6f6
+    image: tn-fanout:7aff6f6-p1
     pull_policy: never
     command: ["node", "src/server.mjs"]
     environment:
