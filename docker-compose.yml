@@ -34,7 +34,8 @@ services:
     stop_grace_period: 30s
 
   xayax:
-    image: xaya/xayax
+    image: tn-xayax:6568eda
+    pull_policy: never
     environment:
       # We don't really need reorgs at all in the test environment,
       # so can set this to something very low.
@@ -144,13 +145,14 @@ services:
   # (its default POLYGON_RPC is a public Polygon node, which has none of our fork's blocks).
   # Build the image first: fanout/build-image.sh (on the laptop).
   fanout:
-    image: tn-fanout:e8f45c6
+    image: tn-fanout:7aff6f6
     pull_policy: never
-    command: ["node", "fanout/server.mjs"]
+    command: ["node", "src/server.mjs"]
     environment:
       GSP_RPC: http://gsp:8600
       POLYGON_RPC: http://basechain:8545
       FEED_PORT: "8090"
+      FEED_V2: "1"
       FEED_ORIGIN: "*"
     restart: on-failure:10
     depends_on:

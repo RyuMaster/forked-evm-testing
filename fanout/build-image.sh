@@ -1,9 +1,9 @@
 #!/bin/sh -e
-# Builds the read-scaling fanout image from taurionui at a PINNED commit, unmodified
-# (owner ruling 2026-09-28). Run on the laptop; the image is local like tn-base.
-REV="${1:-e8f45c6}"
-DIR="${TMPDIR:-/tmp}/taurionui-$REV"
-if [ ! -d "$DIR" ]; then git clone https://github.com/xaya/taurionui.git "$DIR"; fi
+# Builds the read-scaling fanout image from xaya/taurion-fanout at a PINNED commit, unmodified.
+# Run on the laptop; the image is local like tn-base. (Until 2026-12 this cloned xaya/taurionui.)
+REV="${1:-7aff6f6}"
+DIR="${TMPDIR:-/tmp}/taurion-fanout-$REV"
+if [ ! -d "$DIR" ]; then git clone https://github.com/xaya/taurion-fanout.git "$DIR"; fi
 cd "$DIR"
 git fetch -q origin
 git checkout -q "$REV"
