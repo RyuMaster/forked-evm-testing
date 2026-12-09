@@ -26,13 +26,18 @@ services:
     image: xaya/xayax
     environment:
       # A real chain reorgs. The entrypoint passes this as --max_reorg_depth.
-      MAX_REORG_DEPTH: 1000
+      MAX_REORG_DEPTH: 20000
     command: [
       "eth",
       "--eth_rpc_url=http://nginx/chain",
       "--eth_ws_url=${BLOCKCHAIN_WS_ENDPOINT:-http://nginx/chain}",
       "--accounts_contract=${ACCOUNTS_CONTRACT:-0x8C12253F71091b9582908C8a44F78870Ec6F304F}",
-      "--xayax_block_range=90",
+      # Catching up 90 Polygon blocks is a 23-57 MB answer that overran the 10 s RPC timeout, so a GSP that
+      # fell behind never caught up (2026-12-09): smaller steps, longer timeout.
+      "--xayax_block_range=5",
+      # No --xayax_update_timeout_ms=1000 here (it is on the anvil stack): polling this node every second
+      # made the GSP fall behind and stall the world up to ~2 min (2026-12-09). Default 5 s polling.
+      "--eth_rpc_timeout_ms=60000",
       "--nolisten_locally",
       "--alsologtostderr"
     ]
