@@ -80,7 +80,7 @@ services:
       "--alsologtostderr",
     ]
     volumes:
-      - gspdata:/xayagame
+      - gspdata_next:/xayagame
     stop_grace_period: 1s
     depends_on:
       healthcheck_xayax:
@@ -194,6 +194,8 @@ services:
 volumes:
   # Persists the Taurion GSP (tauriond) SQLite state across restarts/redeploys.
   gspdata:
+  # Fresh volume for xaya-world-next rules (2026-12-09); old gspdata kept for rollback.
+  gspdata_next:
   # Anvil's forked-chain state snapshot. Survives `docker compose down` and
   # redeploys; wipe it (`docker volume rm <stack>_basechain_state`) to start
   # from a clean fork or after changing FORK_BLOCK_NUMBER.
