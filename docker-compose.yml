@@ -23,7 +23,7 @@ name: taurion-production
 services:
 
   xayax:
-    image: tn-xayax:6568eda
+    image: xaya/xayax  # tn-xayax:6568eda polls polygon-node.xaya.io too slowly: GSP reconnects ~1/min vs ~1/4 min (2026-12-10)
     pull_policy: never
     environment:
       # A real chain reorgs. The entrypoint passes this as --max_reorg_depth.
@@ -35,7 +35,7 @@ services:
       "--accounts_contract=${ACCOUNTS_CONTRACT:-0x8C12253F71091b9582908C8a44F78870Ec6F304F}",
       # Catching up 90 Polygon blocks is a 23-57 MB answer that overran the 10 s RPC timeout, so a GSP that
       # fell behind never caught up (2026-12-09): smaller steps, longer timeout.
-      "--xayax_block_range=200",
+      "--xayax_block_range=5",  # 200 only for the genesis resync: at the tip one stale catch-up became one 29-block jump (11 of 25 turns lost, 2026-12-10)
       # No --xayax_update_timeout_ms=1000 here (it is on the anvil stack): polling this node every second
       # made the GSP fall behind and stall the world up to ~2 min (2026-12-09). Default 5 s polling.
       "--eth_rpc_timeout_ms=60000",
