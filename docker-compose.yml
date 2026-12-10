@@ -38,7 +38,8 @@ services:
       "--xayax_block_range=5",  # 200 only for the genesis resync: at the tip one stale catch-up became one 29-block jump (11 of 25 turns lost, 2026-12-10)
       # No --xayax_update_timeout_ms=1000 here (it is on the anvil stack): polling this node every second
       # made the GSP fall behind and stall the world up to ~2 min (2026-12-09). Default 5 s polling.
-      "--eth_rpc_timeout_ms=60000",
+      "--eth_rpc_timeout_ms=5000",  # the node hangs single requests 20-37 s every 1-2 min (direct probe too, 2026-12-10): fail fast, the next 1 s poll retries
+      "--xayax_update_timeout_ms=1000",  # retried 2026-12-10 after the nginx IPv6 fix: 5 s polls brought 2-3 blocks, so turns came in pairs and the feed lost one
       "--nolisten_locally",
       "--alsologtostderr"
     ]
